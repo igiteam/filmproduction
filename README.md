@@ -169,9 +169,4 @@ On initial startup, `shared/init.sql` creates the `filmproduction` database with
 2. Replace the default `producer@film.com` password hash in PostgreSQL.
 3. Configure TLS/HTTPS termination in `nginx/nginx.conf`.
 4. Restrict `CORS` and `SocketIO` `cors_allowed_origins` in `backend/src/app.py` to your domain.
-
-
-
-```
-
 ```
