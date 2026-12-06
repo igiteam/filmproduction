@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Film Production Dashboard — NY 2026 (Interactive Preview)</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #334155;
+      --bg-card-hover: #475569;
+      --border: #334155;
+      --border-light: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --color-equipment: #e74c3c;
+      --color-cast: #3498db;
+      --color-crew: #2ecc71;
+      --color-documents: #f39c12;
+      --color-script: #9b59b6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Preview Banner */
+    .preview-banner {
+      background: linear-gradient(90deg, #1d4ed8, #6d28d9);
+      color: #fff;
+      text-align: center;
+      padding: 0.45rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .preview-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* Login Modal / View */
+    .login-container {
+      min-height: calc(100vh - 32px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #3b0764 100%);
+      padding: 1rem;
+    }
+
+    .login-form {
+      background: rgba(30, 41, 59, 0.92);
+      padding: 2.25rem;
+      border-radius: 14px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(12px);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      border: 1px solid var(--border-light);
+    }
+
+    .login-form h1 {
+      font-size: 1.65rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .login-form p.subtitle {
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      font-size: 0.9rem;
+    }
+
+    .login-form input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    .login-form input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .login-form button {
+      width: 100%;
+      padding: 0.95rem;
+      background: var(--accent-blue);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .login-form button:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .demo-credentials {
+      margin-top: 1.25rem;
+      padding: 0.75rem;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #fcd34d;
+    }
+
+    /* Dashboard Layout */
+    .dashboard {
+      display: none;
+      flex-direction: column;
+      height: calc(100vh - 32px);
+    }
+
+    .dashboard.active {
+      display: flex;
+    }
+
+    .dashboard-header {
+      background: var(--bg-panel);
+      padding: 0.9rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-info h1 {
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-info p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 0.15rem;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 1.25rem;
+      background: var(--bg-dark);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .stat-item span {
+      color: var(--text-muted);
+    }
+
+    .stat-item strong {
+      color: #38bdf8;
+      margin-left: 0.25rem;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .btn-secondary {
+      padding: 0.45rem 0.85rem;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .btn-danger {
+      padding: 0.45rem 0.85rem;
+      background: #dc2626;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    /* Main Workspace */
+    .dashboard-main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Kanban Sidebar */
+    .kanban-sidebar {
+      width: 320px;
+      min-width: 320px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .sidebar-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .drag-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px dashed rgba(59, 130, 246, 0.4);
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+    }
+
+    .kanban-board {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 8px;
+      padding: 0.85rem;
+      margin-bottom: 0.9rem;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-blue);
+    }
+
+    .kanban-board[data-type="equipment"] { border-left-color: var(--color-equipment); }
+    .kanban-board[data-type="cast"] { border-left-color: var(--color-cast); }
+    .kanban-board[data-type="crew"] { border-left-color: var(--color-crew); }
+    .kanban-board[data-type="documents"] { border-left-color: var(--color-documents); }
+    .kanban-board[data-type="script"] { border-left-color: var(--color-script); }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+
+    .board-header h4 {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .item-count {
+      background: var(--bg-card);
+      color: #cbd5e1;
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .board-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .draggable-item {
+      background: var(--bg-card);
+      padding: 0.65rem 0.75rem;
+      border-radius: 6px;
+      cursor: grab;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      border: 1px solid var(--border-light);
+      user-select: none;
+    }
+
+    .draggable-item:active {
+      cursor: grabbing;
+    }
+
+    .draggable-item:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .item-title {
+      font-weight: 500;
+      font-size: 0.84rem;
+    }
+
+    .item-cost {
+      font-size: 0.72rem;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.15);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .item-desc {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      margin-top: 0.2rem;
+      display: block;
+    }
+
+    /* Timeline Section */
+    .timeline-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .timeline-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .timeline-toolbar h2 {
+      font-size: 1.15rem;
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .filter-controls select,
+    .filter-controls input {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .timeline-container {
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 0.75rem;
+    }
+
+    .shooting-days-grid {
+      display: flex;
+      gap: 0.9rem;
+      height: 100%;
+    }
+
+    .shooting-day-column {
+      min-width: 255px;
+      max-width: 255px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .shooting-day-column.drag-over {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .day-header {
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .day-header h3 {
+      font-size: 0.98rem;
+      color: #f8fafc;
+    }
+
+    .day-status {
+      font-size: 0.68rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .status-completed { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-in_progress { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .status-scheduled { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+
+    .day-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-top: 0.3rem;
+    }
+
+    .day-location {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-top: 0.35rem;
+      background: rgba(15, 23, 42, 0.5);
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .day-items {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding-right: 0.15rem;
+    }
+
+    .empty-dropzone {
+      border: 1px dashed var(--border-light);
+      border-radius: 6px;
+      padding: 1.5rem 0.75rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-top: 0.5rem;
+    }
+
+    .day-item {
+      background: var(--bg-card);
+      padding: 0.6rem 0.7rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent-blue);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .day-item[data-type="equipment"] { border-left-color: var(--color-equipment); }
+    .day-item[data-type="cast"] { border-left-color: var(--color-cast); }
+    .day-item[data-type="crew"] { border-left-color: var(--color-crew); }
+    .day-item[data-type="documents"] { border-left-color: var(--color-documents); }
+    .day-item[data-type="script"] { border-left-color: var(--color-script); }
+
+    .day-item-info strong {
+      display: block;
+      font-weight: 500;
+    }
+
+    .day-item-info span {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: capitalize;
+    }
+
+    .remove-item-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 0.1rem 0.25rem;
+      border-radius: 4px;
+    }
+
+    .remove-item-btn:hover {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #1e293b;
+      border: 1px solid #3b82f6;
+      color: #f8fafc;
+      padding: 0.75rem 1.1rem;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard {
+        height: auto;
+        min-height: calc(100vh - 32px);
+      }
+      .dashboard-main {
+        flex-direction: column;
+      }
+      .kanban-sidebar {
+        width: 100%;
+        min-width: 100%;
+        max-height: 360px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .shooting-day-column {
+        min-height: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Static Showcase Banner -->
+  <div class="preview-banner">
+    <span class="preview-badge">GitHub Pages Interactive Preview</span>
+    <span>Frontend UI Showcase • Simulated PostgreSQL &amp; WebSocket State (Changes saved in browser session)</span>
+  </div>
+
+  <!-- Login View -->
+  <div id="loginView" class="login-container">
+    <div class="login-form">
+      <h1>🎬 Film Production Dashboard</h1>
+      <p class="subtitle">NY Shooting Schedule: Aug 26 – Dec 16, 2026 (70 Days)</p>
+      <form id="loginForm">
+        <input type="email" id="emailInput" value="producer@film.com" placeholder="Email" required />
+        <input type="password" id="passwordInput" value="producer123" placeholder="Password" required />
+        <button type="submit">Enter Production Workspace</button>
+      </form>
+      <div class="demo-credentials">
+        <strong>Demo Credentials Pre-filled:</strong><br />
+        producer@film.com / producer123
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard View -->
+  <div id="dashboardView" class="dashboard">
+    <header class="dashboard-header">
+      <div class="header-info">
+        <h1>🎬 NY Film Production 2026</h1>
+        <p>New York • 70 Shooting Days • Aug 26 – Dec 16, 2026</p>
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-item"><span>Total Days:</span><strong>70</strong></div>
+        <div class="stat-item"><span>Scheduled Items:</span><strong id="totalScheduledCount">0</strong></div>
+        <div class="stat-item"><span>Est. Gear Cost:</span><strong id="totalGearCost">$0</strong></div>
+      </div>
+
+      <div class="user-info">
+        <span>👤 <strong>producer</strong> (Executive Producer)</span>
+        <button class="btn-secondary" id="resetDemoBtn" title="Reset sample schedule">Reset Demo</button>
+        <button class="btn-danger" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <!-- Left Sidebar: Kanban Boards -->
+      <aside class="kanban-sidebar">
+        <div class="sidebar-header">
+          <h3>Production Elements</h3>
+        </div>
+        <div class="drag-hint">
+          💡 <strong>Tip:</strong> Drag any card below and drop it onto a Shooting Day column on the right.
+        </div>
+        <div id="kanbanBoardsContainer"></div>
+      </aside>
+
+      <!-- Right Main Area: 70-Day Shooting Schedule -->
+      <section class="timeline-section">
+        <div class="timeline-toolbar">
+          <h2>Shooting Schedule Timeline (70 Days)</h2>
+          <div class="filter-controls">
+            <input type="text" id="daySearchInput" placeholder="Jump to day # or location..." />
+            <select id="monthFilterSelect">
+              <option value="all">All Months (Aug – Dec 2026)</option>
+              <option value="7">August 2026</option>
+              <option value="8">September 2026</option>
+              <option value="9">October 2026</option>
+              <option value="10">November 2026</option>
+              <option value="11">December 2026</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="timeline-container" id="timelineContainer">
+          <div class="shooting-days-grid" id="shootingDaysGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WebSocket Simulation Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================
+    // Mock Data mirroring init.sql & app.py
+    // =========================================================
+    const BOARD_DEFINITIONS = [
+      {
+        type: 'equipment',
+        title: '🎥 Equipment & Gear',
+        items: [
+          { id: 'eq-1', title: 'Arri Alexa Mini LF', desc: 'Main cinema camera package', cost: 1200 },
+          { id: 'eq-2', title: 'Cherry Picker Crane', desc: 'High-angle exterior crane', cost: 850 },
+          { id: 'eq-3', title: 'Camera Dolly with Track', desc: 'Smooth tracking shots', cost: 450 },
+          { id: 'eq-4', title: 'HMI 1200W Lighting Kit', desc: 'Daylight balanced exterior lights', cost: 280 },
+          { id: 'eq-5', title: 'Boom Microphone Kit', desc: 'Shotgun mic + carbon pole', cost: 150 },
+          { id: 'eq-6', title: 'Wireless Lavalier (4x)', desc: 'Multi-channel wireless audio', cost: 120 }
+        ]
+      },
+      {
+        type: 'cast',
+        title: '🎭 Cast (DOOD)',
+        items: [
+          { id: 'cast-1', title: 'Lead Actor — Marcus Vance', desc: 'Principal Cast • Hold/Work' },
+          { id: 'cast-2', title: 'Lead Actress — Elena Rostova', desc: 'Principal Cast • Work' },
+          { id: 'cast-3', title: 'Supporting — Det. Miller', desc: 'Supporting Cast • Day Player' },
+          { id: 'cast-4', title: 'Cameo Appearance', desc: 'Special Guest Star' }
+        ]
+      },
+      {
+        type: 'crew',
+        title: '👥 Crew (DOOD)',
+        items: [
+          { id: 'crew-1', title: 'Director', desc: 'Unit A Direction' },
+          { id: 'crew-2', title: 'Cinematographer (DP)', desc: 'Camera & Lighting Dept' },
+          { id: 'crew-3', title: '1st Assistant Director', desc: 'Set Schedule & Safety' },
+          { id: 'crew-4', title: 'Production Sound Mixer', desc: 'On-set Audio Recording' }
+        ]
+      },
+      {
+        type: 'documents',
+        title: '📋 Documents & Permits',
+        items: [
+          { id: 'doc-1', title: 'NYC Mayor’s Office Film Permit', desc: 'Street closure & exterior clearance' },
+          { id: 'doc-2', title: 'Location Release Agreement', desc: 'Signed property contract' },
+          { id: 'doc-3', title: 'Production Insurance COI', desc: 'General liability certificate' }
+        ]
+      },
+      {
+        type: 'script',
+        title: '📜 Script & Call Sheets',
+        items: [
+          { id: 'scr-1', title: 'Shooting Script (Pink Rev.)', desc: 'Latest locked pages' },
+          { id: 'scr-2', title: 'Daily Call Sheet', desc: 'Cast/Crew call times & weather' },
+          { id: 'scr-3', title: 'Director’s Shot List', desc: 'Camera setups & lens notes' }
+        ]
+      }
+    ];
+
+    const NY_LOCATIONS = [
+      'Manhattan — SoHo Streets',
+      'Brooklyn — DUMBO Waterfront',
+      'Queens — Silvercup Stages',
+      'Manhattan — Central Park West',
+      'Bronx — Grand Concourse',
+      'Brooklyn — Greenpoint Warehouse',
+      'Manhattan — Financial District'
+    ];
+
+    // Generate initial 70 shooting days (Aug 26, 2026 -> 70 shooting days)
+    function createInitialSchedule() {
+      const days = [];
+      // Start on Aug 26, 2026 (skipping Sundays for realistic 6-day film weeks, reaching mid-Dec 2026)
+      let currentDate = new Date(2026, 7, 26); // Month is 0-indexed: 7 = August
+      let dayCount = 1;
+
+      while (dayCount <= 70) {
+        if (currentDate.getDay() !== 0) { // Skip Sundays
+          const location = NY_LOCATIONS[(dayCount - 1) % NY_LOCATIONS.length];
+          let status = 'scheduled';
+          if (dayCount <= 4) status = 'completed';
+          else if (dayCount === 5) status = 'in_progress';
+
+          // Pre-populate first few days so the dashboard looks active immediately
+          const initialItems = [];
+          if (dayCount === 1) {
+            initialItems.push(
+              { uid: 'init-1', title: 'Arri Alexa Mini LF', type: 'equipment', cost: 1200 },
+              { uid: 'init-2', title: 'NYC Mayor’s Office Film Permit', type: 'documents', cost: 0 },
+              { uid: 'init-3', title: 'Lead Actor — Marcus Vance', type: 'cast', cost: 0 },
+              { uid: 'init-4', title: 'Daily Call Sheet', type: 'script', cost: 0 }
+            );
+          } else if (dayCount === 2) {
+            initialItems.push(
+              { uid: 'init-5', title: 'Cherry Picker Crane', type: 'equipment', cost: 850 },
+              { uid: 'init-6', title: 'HMI 1200W Lighting Kit', type: 'equipment', cost: 280 },
+              { uid: 'init-7', title: 'Cinematographer (DP)', type: 'crew', cost: 0 }
+            );
+          } else if (dayCount === 3) {
+            initialItems.push(
+              { uid: 'init-8', title: 'Camera Dolly with Track', type: 'equipment', cost: 450 },
+              { uid: 'init-9', title: 'Lead Actress — Elena Rostova', type: 'cast', cost: 0 }
+            );
+          }
+
+          days.push({
+            id: dayCount,
+            day_number: dayCount,
+            dateStr: currentDate.toISOString().split('T')[0],
+            month: currentDate.getMonth(),
+            displayDate: currentDate.toLocaleDateString('en-US', {
+              weekday: 'short',
+              month: 'short',
+              day: 'numeric'
+            }),
+            location,
+            status,
+            items: initialItems
+          });
+          dayCount++;
+        }
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+      return days;
+    }
+
+    // State Management (persisted in sessionStorage for preview convenience)
+    let shootingDays = JSON.parse(sessionStorage.getItem('film_preview_days')) || createInitialSchedule();
+
+    function saveState() {
+      sessionStorage.setItem('film_preview_days', JSON.stringify(shootingDays));
+      updateStats();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    // Render Sidebar Kanban Boards
+    function renderKanbanBoards() {
+      const container = document.getElementById('kanbanBoardsContainer');
+      container.innerHTML = '';
+
+      BOARD_DEFINITIONS.forEach(board => {
+        const boardEl = document.createElement('div');
+        boardEl.className = 'kanban-board';
+        boardEl.dataset.type = board.type;
+
+        boardEl.innerHTML = `
+          <div class="board-header">
+            <h4>${board.title}</h4>
+            <span class="item-count">${board.items.length}</span>
+          </div>
+          <div class="board-items"></div>
+        `;
+
+        const itemsContainer = boardEl.querySelector('.board-items');
+
+        board.items.forEach(item => {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'draggable-item';
+          itemEl.draggable = true;
+
+          itemEl.innerHTML = `
+            <div class="item-top">
+              <span class="item-title">${item.title}</span>
+              ${item.cost ? `<span class="item-cost">$${item.cost}/day</span>` : ''}
+            </div>
+            <span class="item-desc">${item.desc}</span>
+          `;
+
+          itemEl.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('application/json', JSON.stringify({
+              title: item.title,
+              type: board.type,
+              cost: item.cost || 0
+            }));
+          });
+
+          itemsContainer.appendChild(itemEl);
+        });
+
+        container.appendChild(boardEl);
+      });
+    }
+
+    // Render 70-Day Timeline
+    function renderTimeline() {
+      const grid = document.getElementById('shootingDaysGrid');
+      const monthFilter = document.getElementById('monthFilterSelect').value;
+      const searchQuery = document.getElementById('daySearchInput').value.trim().toLowerCase();
+
+      grid.innerHTML = '';
+
+      const filteredDays = shootingDays.filter(day => {
+        const matchesMonth = monthFilter === 'all' || String(day.month) === monthFilter;
+        const matchesSearch =
+          !searchQuery ||
+          `day ${day.day_number}`.includes(searchQuery) ||
+          String(day.day_number) === searchQuery ||
+          day.location.toLowerCase().includes(searchQuery) ||
+          day.displayDate.toLowerCase().includes(searchQuery);
+        return matchesMonth && matchesSearch;
+      });
+
+      filteredDays.forEach(day => {
+        const col = document.createElement('div');
+        col.className = 'shooting-day-column';
+
+        const statusLabels = {
+          completed: 'Wrapped',
+          in_progress: 'Shooting',
+          scheduled: 'Scheduled'
+        };
+
+        col.innerHTML = `
+          <div class="day-header">
+            <div class="day-title-row">
+              <h3>Day ${day.day_number}</h3>
+              <span class="day-status status-${day.status}">${statusLabels[day.status]}</span>
+            </div>
+            <div class="day-meta">
+              <span>${day.displayDate}, 2026</span>
+              <span>${day.items.length} item${day.items.length === 1 ? '' : 's'}</span>
+            </div>
+            <div class="day-location">📍 ${day.location}</div>
+          </div>
+          <div class="day-items"></div>
+        `;
+
+        const itemsList = col.querySelector('.day-items');
+
+        if (day.items.length === 0) {
+          itemsList.innerHTML = `<div class="empty-dropzone">Drop equipment, cast, crew, or permits here</div>`;
+        } else {
+          day.items.forEach(scheduledItem => {
+            const card = document.createElement('div');
+            card.className = 'day-item';
+            card.dataset.type = scheduledItem.type;
+
+            card.innerHTML = `
+              <div class="day-item-info">
+                <strong>${scheduledItem.title}</strong>
+                <span>${scheduledItem.type}${scheduledItem.cost ? ` • $${scheduledItem.cost}` : ''}</span>
+              </div>
+              <button class="remove-item-btn" title="Remove from Day ${day.day_number}">&times;</button>
+            `;
+
+            card.querySelector('.remove-item-btn').addEventListener('click', () => {
+              day.items = day.items.filter(i => i.uid !== scheduledItem.uid);
+              saveState();
+              renderTimeline();
+              showToast(`Removed "${scheduledItem.title}" from Day ${day.day_number}`);
+            });
+
+            itemsList.appendChild(card);
+          });
+        }
+
+        // Drag & Drop Handlers
+        col.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          col.classList.add('drag-over');
+        });
+
+        col.addEventListener('dragleave', () => {
+          col.classList.remove('drag-over');
+        });
+
+        col.addEventListener('drop', (e) => {
+          e.preventDefault();
+          col.classList.remove('drag-over');
+          const raw = e.dataTransfer.getData('application/json');
+          if (!raw) return;
+
+          const dropped = JSON.parse(raw);
+          day.items.push({
+            uid: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            title: dropped.title,
+            type: dropped.type,
+            cost: dropped.cost || 0
+          });
+
+          saveState();
+          renderTimeline();
+          showToast(`📡 Synced: Added "${dropped.title}" to Day ${day.day_number}`);
+        });
+
+        grid.appendChild(col);
+      });
+
+      updateStats();
+    }
+
+    function updateStats() {
+      let totalItems = 0;
+      let totalCost = 0;
+
+      shootingDays.forEach(day => {
+        totalItems += day.items.length;
+        day.items.forEach(item => {
+          totalCost += Number(item.cost || 0);
+        });
+      });
+
+      document.getElementById('totalScheduledCount').textContent = totalItems;
+      document.getElementById('totalGearCost').textContent = `$${totalCost.toLocaleString()}`;
+    }
+
+    // Auth & Navigation Handlers
+    const loginView = document.getElementById('loginView');
+    const dashboardView = document.getElementById('dashboardView');
+
+    function showDashboard() {
+      loginView.style.display = 'none';
+      dashboardView.classList.add('active');
+      renderKanbanBoards();
+      renderTimeline();
+    }
+
+    function showLogin() {
+      dashboardView.classList.remove('active');
+      loginView.style.display = 'flex';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sessionStorage.setItem('film_preview_auth', 'true');
+      showDashboard();
+      showToast('✅ Logged in as producer@film.com');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('film_preview_auth');
+      showLogin();
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      shootingDays = createInitialSchedule();
+      saveState();
+      renderTimeline();
+      showToast('🔄 Schedule reset to default NY 2026 template');
+    });
+
+    document.getElementById('monthFilterSelect').addEventListener('change', renderTimeline);
+    document.getElementById('daySearchInput').addEventListener('input', renderTimeline);
+
+    // Auto-login if already authenticated in this session
+    if (sessionStorage.getItem('film_preview_auth') === 'true') {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>
